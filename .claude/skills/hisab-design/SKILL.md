@@ -17,4 +17,5 @@ description: Design rules for Hisab Kotha screens. Use when adding or changing a
 - Wrapping each list row in a card.
 - Letting a long Bangla name push the amount onto a second line.
 - Cutting off Bangla marks with a tight line height or `overflow: hidden`.
-- Using the stitch line as decoration. It belongs to the balance cover and the logo.
+- Using the stitch line as decoration. It belongs to the balance cover and the empty-list drawing.
+- Redrawing the logo with even, geometric bars. The strokes are uneven on purpose.

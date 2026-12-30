@@ -43,13 +43,14 @@ You need Node 24, Java 21 and the Android SDK with platform 37.
    storePassword=your password
    ```
 
-4. Run `npm run apk`. The file appears in `release/`.
+4. Run `npm run apk`. The file appears in `release/`, and a copy goes to `download/`.
 
 An APK signed with your key cannot update one signed by the maintainer. Uninstall the other one first, after saving a backup.
 
 ## Release
 
 1. Raise `version` in `package.json` and `versionCode` in `android/app/build.gradle`.
-2. Update `CHANGELOG.md`, and the version and download link in `README.md`.
+2. Update `CHANGELOG.md`, and the version in `README.md`.
 3. Run `npm run apk` and install the result over the previous version on a phone.
-4. Create a GitHub release with the tag `v` plus the version, mark it as a pre-release while in beta, and attach the APK.
+4. Commit `download/hisab-kotha.apk`. The Download button in `README.md` gives out the copy on the `main` branch.
+5. If you want a release page too, create a GitHub release with the tag `v` plus the version, mark it as a pre-release while in beta, and attach the APK.

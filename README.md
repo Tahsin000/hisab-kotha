@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/cover.png" alt="Hisab Kotha, a money notebook you can talk to" width="100%">
+  <img src="docs/images/cover.jpg" alt="Hisab Kotha open on a phone, lying on a hand-written notebook with the same entries" width="100%">
 </p>
 
-<h1 align="center">Hisab Kotha <br> হিসাব কথা</h1>
+<h1 align="center">Hisab Kotha</h1>
 
 <p align="center">
   An Android money notebook in Bangla and English.<br>
@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/download/v0.1.0-beta.1/hisab-kotha-0.1.0-beta.1.apk"><img src="docs/images/download.png" alt="Download the APK" height="56"></a>
+  <a href="https://github.com/Tahsin000/hisab-kotha/raw/main/download/hisab-kotha.apk"><img src="docs/images/download.png" alt="Download the APK" height="56"></a>
 </p>
 
 <p align="center">
-  Beta version 0.1.0-beta.1. For Android 8.0 or newer, with Android System WebView up to date.
+  Beta version 0.1.0-beta.2. For Android 8.0 or newer, with Android System WebView up to date.
 </p>
 
 > [!NOTE]
@@ -89,7 +89,7 @@ cd hisab-kotha
 npm install
 npm run dev     # preview in a browser, with sample entries
 npm run check   # text check, types and tests
-npm run apk     # signed APK in release/
+npm run apk     # signed APK in release/ and download/
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the signing key and the project rules.
@@ -103,12 +103,13 @@ src/platform    Voice, files and the back button
 src/screens     One file for each screen
 src/ui          Shared parts, colours and all text in both languages
 android         Android project with three small Java plugins
+download        The APK behind the Download button
 docs            Design guide, logo and pictures
 .claude/skills  Design and writing rules for AI coding tools
 legacy          The first web version of this app
 ```
 
-Built with React, TypeScript and [Capacitor](https://capacitorjs.com). The font is [Anek Bangla](https://github.com/EkType/Anek).
+Built with React, TypeScript and [Capacitor](https://capacitorjs.com). The font is [Anek Bangla](https://github.com/EkType/Anek). The cover is a 3D scene made in Blender with CC0 props from [Poly Haven](https://polyhaven.com) and the Alkatra and Atma fonts. The app screen on the phone is a real screenshot.
 
 ## Planned
 

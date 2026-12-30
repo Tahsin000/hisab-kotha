@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Anything marked beta may still change.
 
+## 0.1.0-beta.2 (2026-12-31)
+
+### Changed
+
+- New app icon: tally marks whose heights rise and fall like a voice
+- New README cover
+- The Download button gives out the APK kept in `download/`
+
 ## 0.1.0-beta.1 (2026-12-31)
 
 First Android version.

@@ -1,4 +1,4 @@
-// Builds a signed release APK into release/. Needs the Android SDK and Java 21.
+// Builds a signed release APK into release/ and copies it to download/, where the README button points. Needs the Android SDK and Java 21.
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -25,4 +25,6 @@ if (!existsSync(built)) throw new Error('No signed APK was made. The signing key
 mkdirSync('release', { recursive: true })
 const out = `release/hisab-kotha-${version}.apk`
 copyFileSync(built, out)
+mkdirSync('download', { recursive: true })
+copyFileSync(built, 'download/hisab-kotha.apk')
 console.log(`${out} (${(statSync(out).size / 1e6).toFixed(1)} MB)`)

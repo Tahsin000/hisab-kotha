@@ -8,7 +8,9 @@ Read this before changing any screen. `src/ui/tokens.css` holds the same values 
 - **Character:** steady, familiar, quick.
 - **World:** the হালখাতা, the cloth-bound shop ledger tied with white thread.
 - **Moment:** the balance cover on Home. It is the only large block of colour in the app.
-- **Signature:** one line of white running stitch on the spine of a ledger. It appears on the balance cover, the logo, the empty-list drawing and the README cover, and nowhere else.
+- **Signature:** one line of white running stitch on the spine of a ledger. It appears on the balance cover and the empty-list drawing, and nowhere else.
+- **Logo:** four marker tally marks (হিসাব) whose heights rise and fall like a voice (কথা), closed by one turmeric stroke, `#F2B63C`. Do not straighten or even out the strokes. Turmeric belongs to the logo and is not used in the app.
+- **Pictures:** show the app where it is used, on a table beside a written খাতা, in daylight. No floating phones on a flat colour. Numbers in a picture must match the app screen beside them.
 
 ## Colour
 
