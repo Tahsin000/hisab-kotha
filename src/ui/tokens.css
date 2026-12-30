@@ -1,0 +1,54 @@
+/* Values come from docs/DESIGN.md. Change both together. */
+:root {
+  color-scheme: light;
+  --page: #f3f5f4;
+  --surface: #ffffff;
+  --raised: #e8ecea;
+  --text: #16201c;
+  --text-2: #47544e;
+  --muted: #5f6c66;
+  --line: rgb(22 32 28 / 0.1);
+  --control-line: rgb(22 32 28 / 0.42);
+  --cover: #145c45;
+  --on-cover: #ffffff;
+  --on-cover-2: #d3e5dd;
+  --thread: #ffffff;
+  --action: #145c45;
+  --on-action: #ffffff;
+  --owed: #a8322a;
+  --on-owed: #ffffff;
+  --bar: #b4c0ba;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --edge: 16px;
+  --touch: 48px;
+
+  --r-control: 10px;
+  --r-panel: 16px;
+
+  --fast: 160ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #121614;
+  --surface: #1a201d;
+  --raised: #27302c;
+  --text: #e9eeeb;
+  --text-2: #aeb9b3;
+  --muted: #8f9b95;
+  --line: rgb(233 238 235 / 0.1);
+  --control-line: rgb(233 238 235 / 0.38);
+  --cover: #174f3e;
+  --action: #7ccbaa;
+  --on-action: #0d2219;
+  --owed: #f09a92;
+  --on-owed: #2b0d0a;
+  --bar: #4a5751;
+}

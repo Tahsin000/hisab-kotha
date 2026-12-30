@@ -1,0 +1,52 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version
+
+// The signing key lives outside the project. See "Build the APK" in CONTRIBUTING.md.
+def signingFile = file(System.getenv('HISAB_SIGNING') ?: "${System.getProperty('user.home')}/.hisab-kotha/signing.properties")
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace = "io.github.tahsin000.hisabkotha"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "io.github.tahsin000.hisabkotha"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Raise this by one for every release. Android refuses an update with the same or a lower number.
+        versionCode 1
+        versionName appVersion
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile = new File(signingFile.parentFile, signing['storeFile'])
+                storePassword = signing['storePassword']
+                keyAlias = signing['keyAlias']
+                keyPassword = signing['storePassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingFile.exists()) signingConfig = signingConfigs.release
+        }
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
+    implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

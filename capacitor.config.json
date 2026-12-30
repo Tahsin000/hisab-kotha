@@ -1,0 +1,17 @@
+{
+  "appId": "io.github.tahsin000.hisabkotha",
+  "appName": "Hisab Kotha",
+  "webDir": "dist",
+  "loggingBehavior": "debug",
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  },
+  "android": {
+    "minWebViewVersion": 100
+  },
+  "server": {
+    "errorPath": "old-webview.html"
+  }
+}

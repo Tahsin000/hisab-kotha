@@ -1,0 +1,127 @@
+<p align="center">
+  <img src="docs/images/cover.png" alt="Hisab Kotha, a money notebook you can talk to" width="100%">
+</p>
+
+<h1 align="center">Hisab Kotha <br> হিসাব কথা</h1>
+
+<p align="center">
+  An Android money notebook in Bangla and English.<br>
+  Say "বাজার ৫০০ টাকা" and it writes the entry. Everything is stored on your phone.
+</p>
+
+<p align="center">
+  <a href="../../releases/download/v0.1.0-beta.1/hisab-kotha-0.1.0-beta.1.apk"><img src="docs/images/download.png" alt="Download the APK" height="56"></a>
+</p>
+
+<p align="center">
+  Beta version 0.1.0-beta.1. For Android 8.0 or newer, with Android System WebView up to date.
+</p>
+
+> [!NOTE]
+> This is a beta. Save a backup from Settings now and then, and check important totals yourself.
+
+## Screenshots
+
+| Home | Speak or type | Check before saving |
+| :---: | :---: | :---: |
+| <img src="docs/images/home.png" width="240" alt="Home with balances, weekly spending and recent entries"> | <img src="docs/images/speak.png" width="240" alt="New entry screen with the microphone button"> | <img src="docs/images/review.png" width="240" alt="Three entries read from one sentence"> |
+
+| Entries | People | Reports |
+| :---: | :---: | :---: |
+| <img src="docs/images/entries.png" width="240" alt="Entries grouped by day with search"> | <img src="docs/images/people.png" width="240" alt="Who you owe and who owes you"> | <img src="docs/images/reports.png" width="240" alt="Monthly spending by day and category"> |
+
+## Install
+
+1. Open this page on your phone and tap **Download** above.
+2. Open the downloaded file. Android asks whether your browser may install apps. Allow it.
+3. Tap **Install**. If Play Protect shows a message about an unknown developer, choose to install anyway. It appears because the app is not on the Play Store.
+4. Open Hisab Kotha and write how much money you have now in cash, bKash and bank.
+
+To update later, install the new APK over the old one. Your entries stay.
+
+## What it does
+
+- **Voice entry.** One sentence can hold several entries: "বাজার ৫০০ টাকা, রিকশা ৪০ টাকা আর চা ১০ টাকা". You check the list before anything is saved.
+- **Three balances.** Cash, bKash and bank change with each entry.
+- **Credit and loans.** Each person has a page showing what you owe and what they owe you.
+- **Reports.** Spending by day and by category, with an optional monthly budget for each category.
+- **Search.** By words, name, type or month.
+- **Backup.** Save everything to one file and restore it on another phone. CSV export and import are there too.
+- **Bangla and English,** in light and dark.
+
+### Sentences it understands
+
+| You say | It writes |
+| --- | --- |
+| বাজার পাঁচশ টাকা | Expense, 500, groceries, cash |
+| রহিমকে বিকাশে ৩০০ টাকা ধার দিলাম | Lent to রহিম, 300, bKash |
+| করিমের কাছ থেকে দেড় হাজার টাকা ধার নিলাম | Borrowed from করিম, 1,500, cash |
+| গতকাল রিকশা ৪০ টাকা | Expense, 40, transport, dated yesterday |
+| বাকিতে চাল ৬০০ টাকা | Bought on credit, 600, groceries |
+
+## Voice and internet
+
+The app uses the speech service already on your phone. If the offline language is installed, speech works without internet. If not, the phone's service needs a connection, and the app tells you so. On Android 13 and newer, Settings offers the offline download when your phone has one for your language. Typing always works offline.
+
+## Your data
+
+- Entries are stored in a SQLite database on the phone.
+- The app has no internet permission, no account, no ads and no tracking.
+- The only permission it asks for is the microphone, the first time you tap it.
+- Speech is handled by the phone's own speech service. When that service works online, it sends your voice to its provider, which is Google on most phones.
+- Uninstalling the app deletes the entries. Save a backup first.
+
+## How balances change
+
+| Type | Effect on the chosen account |
+| --- | --- |
+| Expense, credit paid, loan repaid, lent | Goes down |
+| Income, borrowed, loan collected | Goes up |
+| Bought on credit | No change until you pay |
+
+## Build it yourself
+
+You need Node 24, Java 21 and the Android SDK.
+
+```bash
+git clone https://github.com/Tahsin000/hisab-kotha.git
+cd hisab-kotha
+npm install
+npm run dev     # preview in a browser, with sample entries
+npm run check   # text check, types and tests
+npm run apk     # signed APK in release/
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the signing key and the project rules.
+
+### Project layout
+
+```text
+src/domain      Money, sentence reading, balances, reports, backup. No screen code.
+src/data        SQLite tables, versions and queries
+src/platform    Voice, files and the back button
+src/screens     One file for each screen
+src/ui          Shared parts, colours and all text in both languages
+android         Android project with three small Java plugins
+docs            Design guide, logo and pictures
+.claude/skills  Design and writing rules for AI coding tools
+legacy          The first web version of this app
+```
+
+Built with React, TypeScript and [Capacitor](https://capacitorjs.com). The font is [Anek Bangla](https://github.com/EkType/Anek).
+
+## Planned
+
+- Recurring entries, such as monthly rent
+- Reminders for loans
+- App lock
+
+## Developed by
+
+**Tahsin Abrar**: [LinkedIn](https://www.linkedin.com/in/tahsin-abrar/) and [GitHub](https://github.com/Tahsin000)
+
+Bug reports and pull requests are welcome in either language.
+
+## License
+
+[MIT](LICENSE)
