@@ -97,7 +97,7 @@ function OpeningBalances() {
         ))}
       </div>
       {bad && <p className="note problem">{t.openingProblem}</p>}
-      <button className="button quiet" disabled={bad || !changed} onClick={save}>{t.save}</button>
+      <button className="button quiet" disabled={bad || !changed} onClick={save}>{t.saveShort}</button>
     </section>
   )
 }

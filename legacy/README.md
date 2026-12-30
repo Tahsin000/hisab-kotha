@@ -1,4 +1,4 @@
-# My Daily Hisab — Version 3
+# My Daily Hisab, Version 3
 
 বাংলা/ইংরেজি ভয়েস-ভিত্তিক হিসাবের PWA prototype।
 

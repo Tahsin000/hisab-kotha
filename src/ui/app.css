@@ -217,7 +217,7 @@ select.input {
 .review-line { display: flex; align-items: flex-start; }
 .review-open { flex: 1; min-width: 0; min-height: var(--touch); text-align: left; }
 .review-open .row { padding: 0; }
-.review-open .hint { display: block; margin-top: 2px; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--action); }
+.review-open .hint { display: block; margin: 2px 0 0 calc(20px + var(--s3)); font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--action); }
 .review-open .hint.check { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .review-line .icon-button { margin: -12px -14px 0 0; }
 .savebar {

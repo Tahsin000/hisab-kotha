@@ -8,7 +8,7 @@ Read this before changing any screen. `src/ui/tokens.css` holds the same values 
 - **Character:** steady, familiar, quick.
 - **World:** the হালখাতা, the cloth-bound shop ledger tied with white thread.
 - **Moment:** the balance cover on Home. It is the only large block of colour in the app.
-- **Signature:** one line of white running stitch on the spine of that cover. The logo uses it too. It appears nowhere else.
+- **Signature:** one line of white running stitch on the spine of a ledger. It appears on the balance cover, the logo, the empty-list drawing and the README cover, and nowhere else.
 
 ## Colour
 
@@ -26,6 +26,7 @@ Surfaces stay close to grey. Green is for the balance cover, the main action and
 | Action | `#145C45` | `#7CCBAA` |
 | Text on action | `#FFFFFF` | `#0D2219` |
 | Owed or delete | `#A8322A` | `#F09A92` |
+| Chart bar, not selected | `#B4C0BA` | `#4A5751` |
 
 Text needs a contrast of at least 4.5 to 1 against its surface. `npm run shots` measures this.
 
@@ -59,11 +60,20 @@ One family, Anek Bangla, bundled with the app so it works offline. It draws Bang
 
 - Controls 10, panels 16, bottom sheet 20 on the top corners only.
 - Lists are rows on the page with a hairline between them. Do not put each row in its own card.
-- No shadows, apart from the bottom sheet.
+- No shadows. A bottom sheet dims the page behind it instead.
 
 ## Icons
 
 Lucide, 1.75 stroke. 24 in the tab bar and 20 elsewhere. They take the colour of the text beside them. No emoji.
+
+An entry row starts with one icon for its category or type, in muted text colour. Money coming in has a plus sign and the action colour.
+
+## Charts
+
+- Spending over time is bars, one per day, in one quiet colour. Only the chosen day uses the action colour.
+- The chosen day's date and amount are written above the bars, so nobody has to guess a value from its height.
+- Categories are a ranked list with a thin bar each. The pale part of a bar is the budget. Over budget turns the bar red and says by how much.
+- No pie charts, no second axis, no colour per category.
 
 ## Motion
 

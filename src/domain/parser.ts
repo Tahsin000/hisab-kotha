@@ -3,7 +3,7 @@ import { MAX_PAISA, toLatinDigits } from './money'
 import { hasCategory, type Account, type Category, type EntryDraft, type EntryType } from './types'
 
 export interface ParsedEntry extends EntryDraft {
-  /** True when the type was guessed from weak evidence and the person should check it. */
+  /** True when the type or amount rests on weak evidence and the person should check it. */
   unsure: boolean
 }
 
@@ -54,6 +54,9 @@ interface FoundNumber {
   to: number
   currency: boolean
 }
+
+// Speech services sometimes write "40" as "4D". A digit joined to a letter that is not a known unit is suspect.
+const DAMAGED_NUMBER = /\d(?!(?:k|tk|taka|bdt|kg|g|gm|l|ml|pcs)(?![a-z]))[a-z]|[a-z]\d/i
 
 const tokenize = (text: string) => text.match(/৳|\d+(?:\.\d+)?|[\p{L}\p{M}]+|[^\s\p{L}\p{M}\d৳]/gu) ?? []
 
@@ -119,8 +122,24 @@ function findNumbers(tokens: string[]): FoundNumber[] {
   return found
 }
 
-/** An amount marked with a currency wins. Otherwise the last number does, as in "2 kg rice 120". */
-const pickAmount = (numbers: FoundNumber[]) => numbers.findLast((n) => n.currency) ?? numbers.at(-1)
+const UNIT = word(
+  'কেজি | কিলো | গ্রাম | লিটার | টা | টি | খানা | পিস | জন | ডজন | হালি | প্যাকেট | দিন | মাস | তারিখ | ' +
+    'kg | g | gm | l | ml | pcs | pieces | dozen | packet | packets | people | days | months',
+)
+
+/** Leaves out quantities, such as the 2 in "2 kg rice 120" and the চার in "চার বন্ধুর খাবার ৫০০ টাকা". */
+function findAmounts(tokens: string[]) {
+  const numbers = findNumbers(tokens)
+  const priced = numbers.filter((n) => n.currency || !UNIT.test(tokens[n.to] ?? ''))
+  const marked = priced.some((n) => n.currency)
+  const amounts = priced.filter((n) => n.currency || !marked || n.value >= 10)
+  return amounts.length ? amounts : numbers.slice(-1)
+}
+
+const pickAmount = (tokens: string[]) => {
+  const amounts = findAmounts(tokens)
+  return amounts.findLast((n) => n.currency) ?? amounts.at(-1)
+}
 
 // Meaning
 
@@ -238,6 +257,44 @@ function splitSentence(text: string): string[] {
   return merged
 }
 
+/** Words that finish an entry when they come right after its amount, as in "৩০০ টাকা ধার দিলাম". */
+const ENDING = new RegExp(
+  [
+    word(
+      'ধার | ঋণ | লোন | দিলাম | দিয়েছি | দিছি | দেওয়া | দেয়া | দিল | দিয়েছে | দিয়ে | নিলাম | নিয়েছি | নিছি | নেওয়া | নেয়া | ' +
+        'পরিশোধ | শোধ | ফেরত | আদায় | পেলাম | পেয়েছি | খরচ | হয়েছে | হইছে | হলো | হল | লেগেছে | লাগছে | গেছে | গেল | ' +
+        'করলাম | করেছি | করছি | বাকি | জমা | by | in | with | via | on | credit | back | loan',
+    ).source,
+    ...ACCOUNT_WORDS.map(([, re]) => re.source),
+  ].join('|'),
+  'iu',
+)
+
+/** Speech services rarely write commas, so "বাজার ৫০০ টাকা রিকশা ৪০ টাকা" has to be split by its amounts. */
+function splitByAmounts(part: string): string[] {
+  const tokens = tokenize(part)
+  const amounts = findAmounts(tokens)
+  if (amounts.length < 2) return [part]
+  const amountFirst = amounts[0]!.from === 0
+  const pieces: string[] = []
+  let start = 0
+  amounts.slice(0, -1).forEach((amount, i) => {
+    const next = amounts[i + 1]!.from
+    let cut = amount.to
+    if (amountFirst) cut = next
+    else {
+      while (cut < next) {
+        if (/^(to|from)$/i.test(tokens[cut]!) && cut + 1 < next) cut += 2
+        else if (ENDING.test(tokens[cut]!)) cut++
+        else break
+      }
+    }
+    pieces.push(tokens.slice(start, cut).join(' '))
+    start = cut
+  })
+  return [...pieces, tokens.slice(start).join(' ')]
+}
+
 function readDescription(tokens: string[], amount: FoundNumber) {
   const remaining = tokens.filter((_, i) => i < amount.from || i >= amount.to).join(' ')
   const drop = [
@@ -255,9 +312,9 @@ function readDescription(tokens: string[], amount: FoundNumber) {
 
 export function parseSentence(input: string, today: string): ParsedEntry[] {
   const text = toLatinDigits(nfc(input))
-  return splitSentence(text).flatMap((part) => {
+  return splitSentence(text).flatMap(splitByAmounts).flatMap((part) => {
     const tokens = tokenize(part)
-    const amount = pickAmount(findNumbers(tokens))
+    const amount = pickAmount(tokens)
     if (!amount) return []
     const paisa = Math.round(amount.value * 100)
     if (paisa <= 0 || paisa > MAX_PAISA) return []
@@ -266,7 +323,7 @@ export function parseSentence(input: string, today: string): ParsedEntry[] {
     return [
       {
         type,
-        unsure,
+        unsure: unsure || DAMAGED_NUMBER.test(part),
         amount: paisa,
         account: type === 'credit_purchase' ? null : readAccount(part),
         category: hasCategory(type) ? readCategory(part) : 'other',

@@ -107,7 +107,7 @@ function BudgetSheet({ category, current, onClose, onSave }: { category: Categor
         {tried && !amount && <p className="note problem">{t.amountProblem}</p>}
         <div className={current ? 'pair choices' : 'choices'}>
           {current && <button type="button" className="button quiet" onClick={() => onSave(null)}>{t.budgetClear}</button>}
-          <button className="button primary">{t.save}</button>
+          <button className="button primary">{t.saveShort}</button>
         </div>
       </form>
     </Sheet>
