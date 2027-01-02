@@ -1,42 +1,45 @@
 import { Search } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useBook } from '../book'
-import { formatDay, formatMonth } from '../domain/dates'
-import { formatMoney } from '../domain/money'
+import { formatMonth } from '../domain/dates'
 import { monthOf } from '../domain/reports'
-import { ENTRY_TYPES, type Entry, type EntryType } from '../domain/types'
+import { ENTRY_TYPES, type EntryType } from '../domain/types'
 import type { Go } from '../route'
-import { EntryRow } from '../ui/EntryRow'
+import { DayList } from '../ui/DayList'
+import { PickTools, PickTop, usePicking } from '../ui/Picking'
 import { useText } from '../ui/language'
 import { TopBar } from '../ui/TopBar'
 
-const PAGE = 60
+/** Stands for entries that are in no khata. Real ids are never this short. */
+const WITHOUT = '-'
 
 export function Entries({ go }: { go: Go }) {
   const { t, language } = useText()
-  const { book: { entries }, today } = useBook()
+  const { book: { entries, khatas } } = useBook()
   const [words, setWords] = useState('')
   const [type, setType] = useState<EntryType | ''>('')
   const [month, setMonth] = useState('')
-  const [limit, setLimit] = useState(PAGE)
+  const [khata, setKhata] = useState('')
   const wanted = useDeferredValue(words).trim().toLowerCase().normalize('NFC')
 
   const months = useMemo(() => [...new Set(entries.map((e) => monthOf(e.date)))], [entries])
   const found = useMemo(
     () => entries.filter((e) =>
       (!type || e.type === type) && (!month || monthOf(e.date) === month) &&
+      (!khata || (e.khataId ?? WITHOUT) === khata) &&
       (!wanted || `${e.description} ${e.person}`.toLowerCase().normalize('NFC').includes(wanted))),
-    [entries, type, month, wanted],
+    [entries, type, month, khata, wanted],
   )
-  const days = useMemo(() => {
-    const groups = new Map<string, Entry[]>()
-    for (const e of found.slice(0, limit)) groups.set(e.date, [...(groups.get(e.date) ?? []), e])
-    return [...groups]
-  }, [found, limit])
+
+  const picking = usePicking(found)
 
   return (
     <>
-      <TopBar title={t.tabEntries} />
+      {picking.on ? <PickTop picking={picking} /> : (
+        <TopBar title={t.tabEntries}>
+          {found.length > 0 && <button className="text-button" onClick={() => picking.start()}>{t.pick}</button>}
+        </TopBar>
+      )}
       <main className="page">
         <label className="search">
           <Search size={20} strokeWidth={1.75} />
@@ -52,26 +55,18 @@ export function Entries({ go }: { go: Go }) {
             {months.map((m) => <option key={m} value={m}>{formatMonth(m, language)}</option>)}
           </select>
         </div>
+        {khatas.length > 0 && (
+          <select className="input khata-filter" aria-label={t.khataPick} value={khata} onChange={(e) => setKhata(e.target.value)}>
+            <option value="">{t.khataAll}</option>
+            {khatas.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+            <option value={WITHOUT}>{t.khataWithout}</option>
+          </select>
+        )}
 
-        {days.map(([day, list]) => {
-          const spent = found.reduce((sum, e) => (e.date === day && e.type === 'expense' ? sum + e.amount : sum), 0)
-          return (
-            <section key={day}>
-              <div className="day-head">
-                <h2>{formatDay(day, language)}</h2>
-                {spent > 0 && <span className="amount">{t.spent} {formatMoney(spent, language)}</span>}
-              </div>
-              <ul className="rows">
-                {list.map((e) => (
-                  <li key={e.id}><button onClick={() => go({ name: 'edit', id: e.id })}><EntryRow entry={e} today={today} showDate={false} /></button></li>
-                ))}
-              </ul>
-            </section>
-          )
-        })}
+        <DayList entries={found} go={go} picking={picking} />
         {!found.length && <p className="empty">{entries.length ? t.nothingFound : t.noEntries}</p>}
-        {found.length > limit && <button className="button quiet" onClick={() => setLimit(limit + PAGE)}>{t.showMore}</button>}
       </main>
+      <PickTools picking={picking} title={t.shareListTitle} />
     </>
   )
 }

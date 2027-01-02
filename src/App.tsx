@@ -10,6 +10,9 @@ import { AddEntry } from './screens/AddEntry'
 import { EditEntry } from './screens/EditEntry'
 import { Entries } from './screens/Entries'
 import { Home } from './screens/Home'
+import { KhataPage } from './screens/Khata'
+import { Khatas } from './screens/Khatas'
+import { ListPage } from './screens/List'
 import { People } from './screens/People'
 import { Person } from './screens/Person'
 import { Reports } from './screens/Reports'
@@ -69,11 +72,14 @@ export function App({ repository, first }: { repository: Repository; first: Book
       case 'home': return <Home go={go} />
       case 'entries': return <Entries go={go} />
       case 'people': return <People go={go} />
-      case 'reports': return <Reports />
-      case 'settings': return <SettingsPage onBack={back} />
+      case 'reports': return <Reports go={go} />
+      case 'settings': return <SettingsPage go={go} onBack={back} />
       case 'person': return <Person person={route.person} go={go} onBack={back} />
       case 'edit': return <EditEntry key={route.id} id={route.id} onBack={back} />
-      case 'add': return <AddEntry draft={route.draft} onBack={back} />
+      case 'list': return <ListPage key={route.list} list={route.list} onBack={back} />
+      case 'khatas': return <Khatas go={go} onBack={back} />
+      case 'khata': return <KhataPage id={route.id} go={go} onBack={back} />
+      case 'add': return <AddEntry draft={route.draft} khataId={route.khataId} onBack={back} />
     }
   }
   const hasTabs = ['home', 'entries', 'people', 'reports'].includes(route.name)

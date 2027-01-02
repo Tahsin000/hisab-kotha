@@ -1,8 +1,10 @@
-import { Trash2 } from 'lucide-react'
+import { Share2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useBook } from '../book'
 import { EntryFields } from '../ui/EntryFields'
+import { KhataPicker } from '../ui/KhataPicker'
 import { useText } from '../ui/language'
+import { ShareSheet } from '../ui/ShareSheet'
 import { Sheet } from '../ui/Sheet'
 import { TopBar } from '../ui/TopBar'
 
@@ -12,6 +14,8 @@ export function EditEntry({ id, onBack }: { id: string; onBack: () => void }) {
   const [entry, setEntry] = useState(() => book.entries.find((e) => e.id === id)!)
   const [tried, setTried] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const saved = book.entries.find((e) => e.id === id)
 
   const save = async () => {
     setTried(true)
@@ -21,18 +25,21 @@ export function EditEntry({ id, onBack }: { id: string; onBack: () => void }) {
   }
   const remove = async () => {
     setAsking(false)
-    if (await change((r) => r.deleteEntry(id), t.deleted)) onBack()
+    if (await change((r) => r.deleteEntries([id]), t.deleted)) onBack()
   }
 
   return (
     <>
       <TopBar title={t.editEntry} onBack={onBack}>
+        <button className="icon-button" aria-label={t.share} onClick={() => setSharing(true)}><Share2 size={20} strokeWidth={1.75} /></button>
         <button className="icon-button end owed" aria-label={t.deleteEntry} onClick={() => setAsking(true)}><Trash2 size={20} strokeWidth={1.75} /></button>
       </TopBar>
       <main className="page">
         <EntryFields value={entry} today={today} people={people} onChange={setEntry} showProblem={tried} />
+        <KhataPicker value={entry.khataId} onChange={(khataId) => setEntry((old) => ({ ...old, khataId }))} />
       </main>
       <div className="savebar"><button className="button primary" onClick={save}>{t.saveChanges}</button></div>
+      {sharing && saved && <ShareSheet title={saved.description || saved.person} entries={[saved]} single onClose={() => setSharing(false)} />}
       {asking && (
         <Sheet title={t.deleteQuestion} onClose={() => setAsking(false)}>
           <p className="note">{t.deleteNote}</p>

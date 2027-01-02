@@ -1,6 +1,7 @@
 import { addDays } from './dates'
 import { MAX_PAISA, toLatinDigits } from './money'
-import { hasCategory, type Account, type Category, type EntryDraft, type EntryType } from './types'
+import { defaultAccount } from './lists'
+import { hasCategory, type Account, type Category, type EntryDraft, type EntryType, type Lists } from './types'
 
 export interface ParsedEntry extends EntryDraft {
   /** True when the type or amount rests on weak evidence and the person should check it. */
@@ -18,6 +19,41 @@ const END = '(?![\\p{L}\\p{M}\\p{N}])'
 const stem = (words: string) => new RegExp(`${START}(?:${alternatives(words)})`, 'iu')
 /** Matches a whole word, so চা does not match চাল. */
 const word = (words: string) => new RegExp(`${START}(?:${alternatives(words)})${END}`, 'iu')
+
+// The person's own names
+//
+// Each one is swapped for a single private character before anything else is read. A name such as
+// "Card 2" or "Food and drink" then cannot be taken for an amount or split in two.
+
+const FIRST_MARK = 0xe000
+const MARK = /[\ue000-\uf8ff]/u
+/** Endings that Bangla joins to a name, as in রকেটে and রকেটের. */
+const CASE_ENDING = '(?:তে|কে|এর|ের|এ|ে|র|য়)?'
+
+interface Mark {
+  kind: keyof Lists
+  id: string
+  base?: EntryType
+  /** What was said, to put back into the description. */
+  text: string
+}
+
+function markNames(text: string, lists: Lists | undefined): { text: string; marks: Mark[] } {
+  const marks: Mark[] = []
+  if (!lists) return { text, marks }
+  const names = (['types', 'accounts', 'categories'] as const)
+    .flatMap((kind) => lists[kind].filter((x) => x.name && !x.hidden).map((x) => ({ kind, id: x.id, name: toLatinDigits(nfc(x.name!)) })))
+    .sort((a, b) => b.name.length - a.name.length)
+  for (const { name, kind, id } of names) {
+    const base = kind === 'types' ? lists.types.find((t) => t.id === id)?.base : undefined
+    const spoken = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
+    text = text.replace(new RegExp(`${START}${spoken}${nfc(CASE_ENDING)}${END}`, 'giu'), (found) => {
+      marks.push({ kind, id, base, text: found })
+      return ` ${String.fromCharCode(FIRST_MARK + marks.length - 1)} `
+    })
+  }
+  return { text, marks }
+}
 
 // Numbers
 
@@ -178,7 +214,7 @@ const ACCOUNT_WORDS: [Account, RegExp][] = [
   ['bank', stem('ব্যাংক | ব্যাঙ্ক | কার্ড | bank | card')],
   ['cash', stem('নগদ | ক্যাশ | cash')],
 ]
-const readAccount = (text: string): Account => ACCOUNT_WORDS.find(([, re]) => re.test(text))?.[0] ?? 'cash'
+const readAccount = (text: string): Account | undefined => ACCOUNT_WORDS.find(([, re]) => re.test(text))?.[0]
 
 const CATEGORY_WORDS: [Category, RegExp][] = [
   ['health', stem('ওষুধ | ঔষধ | ডাক্তার | হাসপাতাল | medicine | doctor | hospital | pharmacy')],
@@ -271,7 +307,7 @@ const ENDING = new RegExp(
 )
 
 /** Speech services rarely write commas, so "বাজার ৫০০ টাকা রিকশা ৪০ টাকা" has to be split by its amounts. */
-function splitByAmounts(part: string): string[] {
+function splitByAmounts(part: string, endsEntry: (token: string) => boolean): string[] {
   const tokens = tokenize(part)
   const amounts = findAmounts(tokens)
   if (amounts.length < 2) return [part]
@@ -285,7 +321,7 @@ function splitByAmounts(part: string): string[] {
     else {
       while (cut < next) {
         if (/^(to|from)$/i.test(tokens[cut]!) && cut + 1 < next) cut += 2
-        else if (ENDING.test(tokens[cut]!)) cut++
+        else if (ENDING.test(tokens[cut]!) || endsEntry(tokens[cut]!)) cut++
         else break
       }
     }
@@ -310,26 +346,38 @@ function readDescription(tokens: string[], amount: FoundNumber) {
     .replace(/^[\s,.\-:]+|[\s,.\-:]+$/g, '')
 }
 
-export function parseSentence(input: string, today: string): ParsedEntry[] {
-  const text = toLatinDigits(nfc(input))
-  return splitSentence(text).flatMap(splitByAmounts).flatMap((part) => {
+/** With `lists`, the person's own accounts, categories and types are understood as well. */
+export function parseSentence(input: string, today: string, lists?: Lists): ParsedEntry[] {
+  const { text, marks } = markNames(toLatinDigits(nfc(input)), lists)
+  const markOf = (token: string) => (MARK.test(token) ? marks[token.charCodeAt(0) - FIRST_MARK] : undefined)
+  const isAccount = (token: string) => markOf(token)?.kind === 'accounts'
+  return splitSentence(text).flatMap((part) => splitByAmounts(part, isAccount)).flatMap((part) => {
     const tokens = tokenize(part)
     const amount = pickAmount(tokens)
     if (!amount) return []
     const paisa = Math.round(amount.value * 100)
     if (paisa <= 0 || paisa > MAX_PAISA) return []
-    const { type, unsure } = readType(part)
+    const own = (kind: keyof Lists) => tokens.map(markOf).find((m) => m?.kind === kind)
+    const ownType = own('types')
+    const { type, unsure } = ownType?.base ? { type: ownType.base, unsure: false } : readType(part)
+    const words = tokens.filter((token) => !isAccount(token))
+    const description = () => {
+      const at = pickAmount(words)
+      return at ? readDescription(words, at).replace(new RegExp(MARK, 'gu'), (m) => markOf(m)?.text ?? '') : ''
+    }
     const plain = hasCategory(type) || type === 'income'
     return [
       {
         type,
+        typeId: ownType?.id ?? null,
         unsure: unsure || DAMAGED_NUMBER.test(part),
         amount: paisa,
-        account: type === 'credit_purchase' ? null : readAccount(part),
-        category: hasCategory(type) ? readCategory(part) : 'other',
-        description: plain ? readDescription(tokens, amount) : '',
+        account: type === 'credit_purchase' ? null : (own('accounts')?.id ?? readAccount(part) ?? (lists ? defaultAccount(lists) : 'cash')),
+        category: hasCategory(type) ? (own('categories')?.id ?? readCategory(part)) : 'other',
+        description: plain ? description() : '',
         person: type === 'expense' || type === 'income' ? '' : readPerson(tokens),
         date: YESTERDAY.test(part) ? addDays(today, -1) : today,
+        khataId: null,
       },
     ]
   })

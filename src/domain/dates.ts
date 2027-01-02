@@ -16,10 +16,10 @@ export function addDays(day: string, amount: number) {
   return toDay(date)
 }
 
-export function formatDay(day: string, language: Language, form: 'long' | 'short' | 'day' = 'long') {
+export function formatDay(day: string, language: Language, form: 'long' | 'short' | 'day' | 'full' = 'long') {
   return fromDay(day).toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-GB', {
     ...(form === 'long' && { weekday: 'long' }),
-    ...(form === 'short' && { year: 'numeric' }),
+    ...((form === 'short' || form === 'full') && { year: 'numeric' }),
     day: 'numeric',
     month: form === 'short' ? 'short' : 'long',
   })

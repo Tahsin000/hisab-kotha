@@ -38,7 +38,7 @@ const steps = {
   },
   entries: async (p) => { await tab(p, 1) },
   nothing: async (p) => { await tab(p, 1); await p.locator('.search input').fill('zzz'); await p.locator('.empty').waitFor() },
-  edit: async (p) => { await p.locator('.rows button').first().click() },
+  edit: async (p) => { await p.locator('.rows').last().locator('button').first().click() },
   ask: async (p) => { await steps.edit(p); await p.locator('.topbar .end').click(); await p.locator('dialog').waitFor() },
   deleted: async (p) => {
     const before = await total(p)
@@ -52,6 +52,117 @@ const steps = {
   reports: async (p) => { await tab(p, 4) },
   budget: async (p) => { await tab(p, 4); await p.locator('.rows button').first().click(); await p.locator('dialog').waitFor() },
   settings: async (p) => { await p.locator('.topbar .end').click() },
+  khatas: async (p) => { await p.locator('.section-head .text-button').first().click(); await p.locator('.topbar .back').waitFor() },
+  // The market khata was written in last, so it comes first.
+  khata: async (p) => { await p.locator('.rows button').first().click(); await p.locator('.khata-facts').first().waitFor() },
+  khatatour: async (p) => { await p.locator('.rows button').nth(1).click(); await p.locator('.khata-facts').waitFor() },
+  khatanew: async (p) => {
+    await steps.khatas(p)
+    await p.locator('.savebar .button').click()
+    await p.locator('dialog .button').click()
+    await p.locator('dialog .problem').waitFor()
+  },
+  khatafirst: async (p) => {
+    await p.locator('.setup').last().click()
+    await p.locator('dialog input').first().fill('কক্সবাজার ট্যুর ২০২৭, বন্ধুদের সঙ্গে')
+    await p.locator('dialog input').last().fill('5000')
+    await p.locator('dialog .button').click()
+    await p.locator('.khata-facts').waitFor()
+  },
+  khataadd: async (p) => {
+    await steps.khata(p)
+    await p.locator('.savebar .button').click()
+    await p.locator('.speak').waitFor()
+  },
+  khatasaved: async (p, lang) => {
+    await steps.khata(p)
+    const spent = () => p.locator('.khata-facts dd').first().innerText().then(cash)
+    const before = await spent()
+    await p.locator('.savebar .button').click()
+    await p.locator('textarea').fill(sentence[lang])
+    await p.locator('.savebar .button').click()
+    await p.locator('.review').waitFor()
+    await p.locator('.savebar .button').click()
+    await p.locator('.khata-facts').first().waitFor()
+    // The loan in the sentence is filed here too, but it is not spending.
+    expect('khata spending after saving', await spent(), before + 540)
+  },
+  khatamenu: async (p) => { await steps.khata(p); await p.locator('.topbar .end').click(); await p.locator('dialog').waitFor() },
+  khataclosed: async (p) => {
+    await steps.khatamenu(p)
+    await p.locator('dialog button').nth(2).click()
+    await p.locator('.savebar .quiet').waitFor()
+  },
+  khataask: async (p) => { await steps.khatamenu(p); await p.locator('dialog button').nth(3).click(); await p.locator('dialog .danger').waitFor() },
+  khatadeleted: async (p) => {
+    const before = await total(p)
+    await steps.khataask(p)
+    await p.locator('dialog .danger').click()
+    await p.locator('.cover').waitFor()
+    expect('total after deleting a khata', await total(p), before)
+    expect('khatas left on Home', await p.locator('.rows').first().locator('button').count(), 1)
+  },
+  filtered: async (p) => {
+    await tab(p, 1)
+    await p.locator('.khata-filter').selectOption('sample-tour')
+    expect('entries in the tour', await p.locator('.rows button').count(), 2)
+  },
+  // Press and hold, then choose one more with a tap.
+  picking: async (p) => {
+    await tab(p, 1)
+    const rows = p.locator('.holdable')
+    const box = await rows.first().boundingBox()
+    await p.mouse.move(box.x + 60, box.y + 20)
+    await p.mouse.down()
+    await p.waitForTimeout(600)
+    await p.mouse.up()
+    await rows.nth(1).click()
+    expect('chosen by hold and tap', await p.locator('.holdable[aria-pressed=true]').count(), 2)
+  },
+  pickmove: async (p) => { await steps.picking(p); await p.locator('.pickbar button').nth(1).click(); await p.locator('dialog').waitFor() },
+  pickask: async (p) => { await steps.picking(p); await p.locator('.pickbar button').nth(2).click(); await p.locator('dialog .danger').waitFor() },
+  pickdeleted: async (p) => {
+    await steps.pickask(p)
+    const before = await p.locator('.holdable').count()
+    await p.locator('dialog .danger').click()
+    await p.locator('.pickbar').waitFor({ state: 'detached' })
+    expect('rows after deleting two', await p.locator('.holdable').count(), before - 2)
+  },
+  sharekhata: async (p) => { await steps.khata(p); await p.locator('.topbar .icon-button').nth(1).click(); await p.locator('.pictures img').first().waitFor() },
+  shareone: async (p) => { await steps.edit(p); await p.locator('.topbar .icon-button').nth(1).click(); await p.locator('.pictures img').first().waitFor() },
+  lists: async (p) => { await steps.settings(p); await p.locator('.links').first().locator('button').nth(0).click(); await p.locator('.list-note').waitFor() },
+  listtypes: async (p) => { await steps.settings(p); await p.locator('.links').first().locator('button').nth(2).click(); await p.locator('.list-note').waitFor() },
+  listrename: async (p) => { await steps.lists(p); await p.locator('.links button').nth(1).click(); await p.locator('dialog').waitFor() },
+  // Add an account once, then find it in the form and in a sentence.
+  ownaccount: async (p) => {
+    await steps.lists(p)
+    await p.locator('.savebar .button').click()
+    await p.locator('dialog input').first().fill('রকেট')
+    await p.locator('dialog input').last().fill('2500')
+    await p.locator('dialog .primary').click()
+    await p.locator('dialog').waitFor({ state: 'detached' })
+    await p.locator('.topbar .back').click()
+    await p.locator('.topbar .back').click()
+    await p.locator('.cover').waitFor()
+    expect('accounts on Home', await p.locator('.cover dd').count(), 4)
+    await tab(p, 2)
+    await p.locator('textarea').fill('রকেটে চা ২০ টাকা')
+    await p.locator('.savebar .button').click()
+    await p.locator('.review-open').click()
+    expect('account read from the sentence', await p.locator('.review select').nth(2).evaluate((s) => s.selectedOptions[0].text), 'রকেট')
+  },
+  // Add a type from the form itself.
+  owntype: async (p) => {
+    await steps.form(p)
+    await p.locator('.page select').nth(1).selectOption('+')
+    await p.locator('dialog input').fill('যাকাত')
+  },
+  owntypeused: async (p) => {
+    await steps.owntype(p)
+    await p.locator('dialog .primary').click()
+    await p.locator('dialog').waitFor({ state: 'detached' })
+    expect('type chosen in the form', await p.locator('.page select').nth(1).evaluate((s) => s.selectedOptions[0].text), 'যাকাত')
+  },
   empty: async () => {},
 }
 const looks = [
@@ -91,14 +202,18 @@ function measure() {
   return found
 }
 
+// `npm run shots -- khata reports` checks only those screens.
+const only = process.argv.slice(2)
+const wanted = Object.entries(steps).filter(([name]) => !only.length || only.includes(name))
+
 let problems = 0
 await Promise.all(looks.map(async (look) => {
   const context = await browser.newContext({ viewport: { width: look.width, height: look.height }, deviceScaleFactor: 2, colorScheme: look.scheme })
-  await Promise.all([0, 1].map(async (half) => {
-  for (const [name, go] of Object.entries(steps).filter((_, i) => i % 2 === half)) {
+  await Promise.all([0, 1, 2].map(async (part) => {
+  for (const [name, go] of wanted.filter((_, i) => i % 3 === part)) {
     const page = await context.newPage()
     page.on('pageerror', (e) => { problems++; console.log(`${look.name} ${name}: ${e.message}`) })
-    await page.goto(`${base}?lang=${look.lang}${name === 'empty' ? '&empty' : ''}`)
+    await page.goto(`${base}?lang=${look.lang}${['empty', 'khatafirst'].includes(name) ? '&empty' : ''}`)
     await page.locator('.cover').waitFor({ timeout: 30000 })
     page.setDefaultTimeout(8000)
     await page.addStyleTag({ content: `html{font-size:${look.text * 100}%}` })

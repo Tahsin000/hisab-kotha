@@ -8,7 +8,7 @@ Read this before changing any screen. `src/ui/tokens.css` holds the same values 
 - **Character:** steady, familiar, quick.
 - **World:** the হালখাতা, the cloth-bound shop ledger tied with white thread.
 - **Moment:** the balance cover on Home. It is the only large block of colour in the app.
-- **Signature:** one line of white running stitch on the spine of a ledger. It appears on the balance cover and the empty-list drawing, and nowhere else.
+- **Signature:** one line of white running stitch on the spine of a ledger. It appears on the balance cover, the empty-list drawing and the top of a shared picture, and nowhere else.
 - **Logo:** four marker tally marks (হিসাব) whose heights rise and fall like a voice (কথা), closed by one turmeric stroke, `#F2B63C`. Do not straighten or even out the strokes. Turmeric belongs to the logo and is not used in the app.
 - **Pictures:** show the app where it is used, on a table beside a written খাতা, in daylight. No floating phones on a flat colour. Numbers in a picture must match the app screen beside them.
 
@@ -76,6 +76,36 @@ An entry row starts with one icon for its category or type, in muted text colour
 - The chosen day's date and amount are written above the bars, so nobody has to guess a value from its height.
 - Categories are a ranked list with a thin bar each. The pale part of a bar is the budget. Over budget turns the bar red and says by how much.
 - No pie charts, no second axis, no colour per category.
+
+## Khata
+
+- A khata is a group of entries, not a place where money sits. Do not show a balance for one, and do not give it the green cover.
+- Home shows the two open khatas used last. The bottom bar stays at five tabs. A sixth would make the labels too narrow at 360 wide.
+- The budget bar sits right under the spent and budget amounts. Income goes below it, because the bar does not count it.
+- "Paid from" lists the accounts and credit. Its lines always add up to the spent amount above.
+- A closed khata goes to the end of the list and loses its add button. It stays readable.
+- In Bangla, do not use "খাত" for category anywhere near "খাতা". The category field is "কিসের খরচ".
+- The icon is `NotebookText`.
+
+## Selecting
+
+- Press and hold starts it. There is also a visible "বাছুন" button, because nobody can see a hold.
+- A check mark takes the place of the row's icon, so nothing moves.
+- Three actions sit at the bottom, over the tabs. Delete is the last one and always asks first, with the total.
+- Only entries on the screen count. One that a filter hides is never deleted or shared.
+
+## Shared picture
+
+- 1080 wide, at most 2200 tall. A longer list becomes several pictures, because chat apps shrink a long one until it cannot be read.
+- Always in light colours. Oldest day first. Totals on top.
+- It never shows balances or accounts. A khata picture also leaves out loans and repayments.
+- The person sees the exact picture before sending it.
+
+## The person's own lists
+
+- Every list in the form ends with a line for adding to it.
+- Taking an item off a list never changes old entries.
+- A custom category gets the `Tag` icon. Nobody has to choose an icon or a colour.
 
 ## Motion
 

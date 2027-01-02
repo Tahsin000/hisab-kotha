@@ -14,6 +14,8 @@ const entry = (type: EntryType, taka: number, extra: Partial<Entry> = {}): Entry
   person: '',
   date: '2026-12-31',
   createdAt: '2026-12-31T00:00:00.000Z',
+  khataId: null,
+  typeId: null,
   ...extra,
 })
 const opening = { cash: 100000, bkash: 0, bank: 0 }

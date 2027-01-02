@@ -17,7 +17,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise this by one for every release. Android refuses an update with the same or a lower number.
-        versionCode 2
+        versionCode 4
         versionName appVersion
     }
     signingConfigs {

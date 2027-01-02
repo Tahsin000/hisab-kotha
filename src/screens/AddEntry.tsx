@@ -4,10 +4,12 @@ import listeningAnimation from '../animations/listening.json'
 import { useBook } from '../book'
 import { formatMoney, formatNumber } from '../domain/money'
 import { parseSentence, type ParsedEntry } from '../domain/parser'
+import { defaultAccount } from '../domain/lists'
 import type { EntryDraft } from '../domain/types'
 import { startVoice, type VoiceProblem, type VoiceSession } from '../platform/voice'
 import { EntryFields } from '../ui/EntryFields'
 import { EntryRow } from '../ui/EntryRow'
+import { KhataPicker } from '../ui/KhataPicker'
 import { useText } from '../ui/language'
 import { Lottie } from '../ui/Lottie'
 import { TopBar } from '../ui/TopBar'
@@ -15,25 +17,28 @@ import { TopBar } from '../ui/TopBar'
 interface Props {
   /** Fills the form when the screen is opened from a person's page. */
   draft?: Partial<EntryDraft>
+  /** Chosen already when the screen is opened from a khata. */
+  khataId?: string
   onBack: () => void
 }
 
 type ReviewItem = ParsedEntry & { key: number }
 
-const blank = (today: string): EntryDraft => ({
-  type: 'expense', amount: 0, account: 'cash', category: 'other', description: '', person: '', date: today,
+const blank = (today: string, account: string): EntryDraft => ({
+  type: 'expense', typeId: null, amount: 0, account, category: 'other', description: '', person: '', date: today, khataId: null,
 })
 
-export function AddEntry({ draft, onBack }: Props) {
+export function AddEntry({ draft, khataId: opened, onBack }: Props) {
   const { t, language } = useText()
-  const { today, people, change } = useBook()
+  const { book, today, people, change } = useBook()
   const [mode, setMode] = useState<'voice' | 'form'>(draft ? 'form' : 'voice')
   const [words, setWords] = useState('')
   const [listening, setListening] = useState(false)
   const [problem, setProblem] = useState<VoiceProblem | 'noAmount' | null>(null)
   const [items, setItems] = useState<ReviewItem[]>([])
   const [open, setOpen] = useState<number | null>(null)
-  const [form, setForm] = useState(() => ({ ...blank(today), ...draft }))
+  const [form, setForm] = useState(() => ({ ...blank(today, defaultAccount(book)), ...draft }))
+  const [khataId, setKhataId] = useState(opened ?? null)
   const [tried, setTried] = useState(false)
   const [saving, setSaving] = useState(false)
   const session = useRef<VoiceSession | null>(null)
@@ -41,7 +46,7 @@ export function AddEntry({ draft, onBack }: Props) {
   useEffect(() => () => session.current?.cancel(), [])
 
   const makeList = (text: string) => {
-    const found = parseSentence(text, today)
+    const found = parseSentence(text, today, book)
     setItems(found.map((item, key) => ({ ...item, key })))
     setOpen(null)
     setProblem(found.length ? null : 'noAmount')
@@ -78,7 +83,7 @@ export function AddEntry({ draft, onBack }: Props) {
     const bad = drafts.findIndex((d) => !d.amount)
     if (bad >= 0) return mode === 'voice' && setOpen(items[bad]!.key)
     const createdAt = new Date().toISOString()
-    const entries = drafts.map((d) => ({ ...d, description: d.description.trim(), person: d.person.trim(), id: crypto.randomUUID(), createdAt }))
+    const entries = drafts.map((d) => ({ ...d, description: d.description.trim(), person: d.person.trim(), khataId, id: crypto.randomUUID(), createdAt }))
     setSaving(true)
     if (await change((r) => r.saveEntries(entries), t.saved)) onBack()
     else setSaving(false)
@@ -96,6 +101,7 @@ export function AddEntry({ draft, onBack }: Props) {
           <button role="tab" aria-selected={mode === 'voice'} onClick={() => setMode('voice')}><Mic size={20} strokeWidth={1.75} />{t.modeVoice}</button>
           <button role="tab" aria-selected={mode === 'form'} onClick={openForm}><PencilLine size={20} strokeWidth={1.75} />{t.modeForm}</button>
         </div>
+        <KhataPicker value={khataId} onChange={setKhataId} />
 
         {mode === 'form' ? (
           <EntryFields value={form} today={today} people={people} onChange={setForm} showProblem={tried} />

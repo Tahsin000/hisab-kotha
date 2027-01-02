@@ -14,8 +14,12 @@
 </p>
 
 <p align="center">
-  Beta version 0.1.0-beta.2. For Android 8.0 or newer, with Android System WebView up to date.
+  Beta version 0.1.0-beta.4. For Android 8.0 or newer, with Android System WebView up to date.
 </p>
+
+**New in 0.1.0-beta.4.** Add your own accounts, categories and entry types, and share a khata or selected entries as a picture. Goods bought on credit now count as spending, so some past totals can go up. See the [changelog](CHANGELOG.md).
+
+**New in 0.1.0-beta.3.** Khata: a separate book for a tour, a market trip or an event.
 
 > [!NOTE]
 > This is a beta. Save a backup from Settings now and then, and check important totals yourself.
@@ -24,11 +28,19 @@
 
 | Home | Speak or type | Check before saving |
 | :---: | :---: | :---: |
-| <img src="docs/images/home.png" width="240" alt="Home with balances, weekly spending and recent entries"> | <img src="docs/images/speak.png" width="240" alt="New entry screen with the microphone button"> | <img src="docs/images/review.png" width="240" alt="Three entries read from one sentence"> |
+| <img src="docs/images/home.png" width="240" alt="Home with balances, two khatas and weekly spending"> | <img src="docs/images/speak.png" width="240" alt="New entry screen with the khata field and the microphone button"> | <img src="docs/images/review.png" width="240" alt="Three entries read from one sentence"> |
 
 | Entries | People | Reports |
 | :---: | :---: | :---: |
-| <img src="docs/images/entries.png" width="240" alt="Entries grouped by day with search"> | <img src="docs/images/people.png" width="240" alt="Who you owe and who owes you"> | <img src="docs/images/reports.png" width="240" alt="Monthly spending by day and category"> |
+| <img src="docs/images/entries.png" width="240" alt="Entries grouped by day with search and filters"> | <img src="docs/images/people.png" width="240" alt="Who you owe and who owes you"> | <img src="docs/images/reports.png" width="240" alt="Monthly spending by day and category"> |
+
+| Khata list | Inside a khata | Open a new one |
+| :---: | :---: | :---: |
+| <img src="docs/images/khatas.png" width="240" alt="Open and closed khatas with the amount spent in each"> | <img src="docs/images/khata.png" width="240" alt="A tour khata with its budget, categories and entries"> | <img src="docs/images/khata-new.png" width="240" alt="Name and optional budget for a new khata"> |
+
+| Select several | Share as a picture | Your own accounts |
+| :---: | :---: | :---: |
+| <img src="docs/images/select.png" width="240" alt="Two entries selected, with share, move and delete below"> | <img src="docs/images/share.png" width="240" alt="A tour khata as a picture, ready to send"> | <img src="docs/images/accounts.png" width="240" alt="List of accounts with two added by the person"> |
 
 ## Install
 
@@ -42,10 +54,13 @@ To update later, install the new APK over the old one. Your entries stay.
 ## What it does
 
 - **Voice entry.** One sentence can hold several entries: "বাজার ৫০০ টাকা, রিকশা ৪০ টাকা আর চা ১০ টাকা". You check the list before anything is saved.
-- **Three balances.** Cash, bKash and bank change with each entry.
+- **Khata.** Open one for a tour, a market trip or an event, with a budget if you want one. Its page shows only that spending, by category and by day. Close it when you are done.
+- **Share.** Send a khata, the entries you select or one entry as a picture through WhatsApp, Messenger or another app.
+- **A balance for each account.** Cash, bKash and bank are there from the start. Add others, such as Rocket or a card.
+- **Your own lists.** Add accounts, categories and entry types once. They appear in the form and work in speech.
 - **Credit and loans.** Each person has a page showing what you owe and what they owe you.
-- **Reports.** Spending by day and by category, with an optional monthly budget for each category.
-- **Search.** By words, name, type or month.
+- **Reports.** Spending by day, category, account and khata, with an optional monthly budget for each category.
+- **Search.** By words, name, type, month or khata.
 - **Backup.** Save everything to one file and restore it on another phone. CSV export and import are there too.
 - **Bangla and English,** in light and dark.
 
@@ -67,6 +82,7 @@ The app uses the speech service already on your phone. If the offline language i
 
 - Entries are stored in a SQLite database on the phone.
 - The app has no internet permission, no account, no ads and no tracking.
+- A shared picture goes only to the app you choose. It leaves out your balances and accounts.
 - The only permission it asks for is the microphone, the first time you tap it.
 - Speech is handled by the phone's own speech service. When that service works online, it sends your voice to its provider, which is Google on most phones.
 - Uninstalling the app deletes the entries. Save a backup first.
@@ -78,6 +94,12 @@ The app uses the speech service already on your phone. If the offline language i
 | Expense, credit paid, loan repaid, lent | Goes down |
 | Income, borrowed, loan collected | Goes up |
 | Bought on credit | No change until you pay |
+
+Reports count a cost on the day you buy, paid or on credit. Paying the shop later lowers your balance and what you owe, and is not counted as spending again.
+
+An entry type of your own changes balances in the same way as the built-in type you chose for it.
+
+A khata only groups entries. Putting an entry in one, moving it or deleting the khata changes no balance, and the entry still counts once in the monthly report.
 
 ## Build it yourself
 

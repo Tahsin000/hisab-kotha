@@ -4,17 +4,21 @@ import { useBook } from '../book'
 import { formatMonth } from '../domain/dates'
 import { spentBetween } from '../domain/ledger'
 import { amountToInput, formatMoney, parseAmount } from '../domain/money'
-import { firstDay, incomeBetween, lastDay, monthOf, shiftMonth, spendingByCategory, spendingByDay } from '../domain/reports'
-import { CATEGORIES, type Category } from '../domain/types'
+import { between, firstDay, incomeBetween, lastDay, monthOf, shiftMonth, spendingByAccount, spendingByCategory, spendingByDay, spendingByKhata } from '../domain/reports'
+import type { Category } from '../domain/types'
+import type { Go } from '../route'
 import { Bars } from '../ui/Bars'
-import { CATEGORY_ICONS } from '../ui/icons'
-import { useText } from '../ui/language'
+import { categoryIcon } from '../ui/icons'
+import { useNames, useText } from '../ui/language'
+import { Meter } from '../ui/Meter'
 import { Sheet } from '../ui/Sheet'
+import { PaidFrom } from '../ui/PaidFrom'
 import { TopBar } from '../ui/TopBar'
 
-export function Reports() {
+export function Reports({ go }: { go: Go }) {
   const { t, language } = useText()
-  const { book: { entries, budgets }, today, change } = useBook()
+  const names = useNames()
+  const { book: { entries, budgets, categories, khatas }, today, change } = useBook()
   const thisMonth = monthOf(today)
   const [month, setMonth] = useState(thisMonth)
   const [editing, setEditing] = useState<Category | null>(null)
@@ -25,8 +29,10 @@ export function Reports() {
   const spentBefore = spentBetween(entries, firstDay(before), lastDay(before))
   const totals = spendingByCategory(entries, from, to)
   // Categories with a budget stay visible even before anything is spent.
-  const rows = [...totals, ...CATEGORIES.filter((c) => budgets[c] && !totals.some((x) => x.category === c)).map((category) => ({ category, amount: 0 }))]
+  const rows = [...totals, ...categories.map((c) => c.id).filter((c) => budgets[c] && !totals.some((x) => x.category === c)).map((category) => ({ category, amount: 0 }))]
   const top = Math.max(...rows.map((r) => Math.max(r.amount, budgets[r.category] ?? 0)), 1)
+  const inMonth = between(entries, from, to)
+  const byKhata = spendingByKhata(inMonth)
   const money = (paisa: number) => formatMoney(paisa, language)
 
   return (
@@ -52,7 +58,7 @@ export function Reports() {
             <p className="note flush">{t.budgetHint}</p>
             <ul className="rows">
               {rows.map(({ category, amount }) => {
-                const Icon = CATEGORY_ICONS[category]
+                const Icon = categoryIcon(category)
                 const budget = budgets[category]
                 const over = budget !== undefined && amount > budget
                 return (
@@ -61,11 +67,8 @@ export function Reports() {
                       <span className="row">
                         <Icon size={20} strokeWidth={1.75} className="row-icon" />
                         <span className="row-text">
-                          <span className="name">{t.categories[category]}</span>
-                          <span className="meter" style={{ '--limit': budget ? budget / top : 0 } as React.CSSProperties}>
-                            {budget && <em />}
-                            <i className={over ? 'over' : ''} style={{ transform: `scaleX(${amount / top})` }} />
-                          </span>
+                          <span className="name">{names.category(category)}</span>
+                          <Meter amount={amount} budget={budget} top={top} />
                           {budget && <span className={over ? 'detail owed' : 'detail'}>{over ? t.budgetOver(money(amount - budget)) : t.budgetLeft(money(budget - amount))}</span>}
                         </span>
                         <span className="amount">{money(amount)}</span>
@@ -78,6 +81,19 @@ export function Reports() {
           </>
         ) : (
           <p className="empty">{t.noSpending}</p>
+        )}
+
+        <PaidFrom parts={spendingByAccount(inMonth)} />
+        {byKhata.some((x) => x.khataId) && (
+          <>
+            <div className="section-head"><h2>{t.byKhata}</h2></div>
+            <ul className="rows">
+              {byKhata.map(({ khataId, amount }) => {
+                const line = <span className="row"><span className="row-text name">{khatas.find((k) => k.id === khataId)?.name ?? t.khataWithout}</span><span className="amount">{money(amount)}</span></span>
+                return <li key={khataId ?? ''}>{khataId ? <button onClick={() => go({ name: 'khata', id: khataId })}>{line}</button> : line}</li>
+              })}
+            </ul>
+          </>
         )}
       </main>
       {editing && (
@@ -94,11 +110,12 @@ export function Reports() {
 
 function BudgetSheet({ category, current, onClose, onSave }: { category: Category; current?: number; onClose: () => void; onSave: (amount: number | null) => void }) {
   const { t } = useText()
+  const names = useNames()
   const [text, setText] = useState(current ? amountToInput(current) : '')
   const [tried, setTried] = useState(false)
   const amount = parseAmount(text)
   return (
-    <Sheet title={t.budgetFor(t.categories[category])} onClose={onClose}>
+    <Sheet title={t.budgetFor(names.category(category))} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); setTried(true); if (amount) onSave(amount) }}>
         <label className="field">
           <span>{t.amount}</span>

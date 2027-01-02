@@ -32,6 +32,37 @@ export const MIGRATIONS: Statement[][] = [
     ...ACCOUNTS.map((id) => ({ sql: 'INSERT INTO accounts (id) VALUES (?)', args: [id] })),
     ...CATEGORIES.map((id) => ({ sql: 'INSERT INTO categories (id) VALUES (?)', args: [id] })),
   ],
+  // 0.1.0-beta.3: khatas
+  [
+    {
+      sql: `CREATE TABLE khatas (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL UNIQUE CHECK (name <> ''),
+        budget INTEGER CHECK (budget > 0),
+        closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0, 1)),
+        created_at TEXT NOT NULL
+      )`,
+    },
+    { sql: 'ALTER TABLE entries ADD COLUMN khata_id TEXT REFERENCES khatas (id)' },
+    { sql: 'CREATE INDEX entries_by_khata ON entries (khata_id)' },
+  ],
+  // 0.1.0-beta.4: the person's own accounts, categories and types
+  [
+    ...['accounts', 'categories'].flatMap((table) => [
+      { sql: `ALTER TABLE ${table} ADD COLUMN name TEXT` },
+      { sql: `ALTER TABLE ${table} ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))` },
+      { sql: `CREATE UNIQUE INDEX ${table}_by_name ON ${table} (name)` },
+    ]),
+    {
+      sql: `CREATE TABLE entry_types (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL UNIQUE CHECK (name <> ''),
+        base TEXT NOT NULL CHECK (base IN (${list(ENTRY_TYPES)})),
+        hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))
+      )`,
+    },
+    { sql: 'ALTER TABLE entries ADD COLUMN type_id TEXT REFERENCES entry_types (id)' },
+  ],
 ]
 
 export async function migrate(driver: Driver, migrations = MIGRATIONS) {

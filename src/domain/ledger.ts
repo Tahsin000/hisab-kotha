@@ -1,4 +1,4 @@
-import { ACCOUNTS, type Account, type Entry, type EntryType } from './types'
+import { isSpending, type Account, type Entry, type EntryType } from './types'
 
 export type Balances = Record<Account, number>
 
@@ -17,12 +17,12 @@ export const ACCOUNT_EFFECT: Record<EntryType, 1 | -1 | 0> = {
 export function accountBalances(opening: Balances, entries: readonly Entry[]): Balances {
   const result = { ...opening }
   for (const entry of entries) {
-    if (entry.account) result[entry.account] += ACCOUNT_EFFECT[entry.type] * entry.amount
+    if (entry.account) result[entry.account] = (result[entry.account] ?? 0) + ACCOUNT_EFFECT[entry.type] * entry.amount
   }
   return result
 }
 
-export const totalBalance = (balances: Balances) => ACCOUNTS.reduce((sum, a) => sum + balances[a], 0)
+export const totalBalance = (balances: Balances) => Object.values(balances).reduce((sum, a) => sum + a, 0)
 
 export interface PersonBalance {
   person: string
@@ -56,7 +56,7 @@ export function settle({ person, youOwe, owedToYou }: PersonBalance): PersonBala
   }
 }
 
-/** Spending counts money that left an account. Credit is counted as owed, not spent. */
+/** The cost of what was bought, paid or on credit. See isSpending. */
 export function spentBetween(entries: readonly Entry[], from: string, to: string) {
-  return entries.reduce((sum, e) => (e.type === 'expense' && e.date >= from && e.date <= to ? sum + e.amount : sum), 0)
+  return entries.reduce((sum, e) => (isSpending(e) && e.date >= from && e.date <= to ? sum + e.amount : sum), 0)
 }

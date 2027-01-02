@@ -118,6 +118,10 @@ File: `src/domain/parser.ts`
 4. Find the type, account, category, person and date from word lists.
 5. Mark the entry `unsure` when the evidence is weak, so the person is asked to check it.
 
+The person's own accounts, categories and types are understood too. `parseSentence` gets the lists as its third argument. Before anything else, each name it finds is swapped for one private character, so a name such as "Card 2" is not read as an amount. Short endings such as রকেটে and রকেটের are recognised. A very different spoken form is not.
+
+The parser does not choose a khata. The person picks one in the "কোন খাতায়" field above the microphone, or opens the screen from a khata, and every entry in the sentence is saved there.
+
 Output from the current parser. Amounts are stored in paisa, so ৳500 is `50000`:
 
 | Sentence | Result |
